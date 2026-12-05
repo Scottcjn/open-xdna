@@ -77,6 +77,12 @@ sudo insmod xdna-driver/build/Release/bins/driver/amdxdna.ko
 (Reverts to mainline on reboot. Make persistent with the plugin's DKMS package, or a
 `/etc/modules-load.d` + `extramodules` setup, once stable.)
 
+**Newer kernels may not need this.** On mainline kernel 7.0 (Ubuntu 26.04, `7.0.0-43`), the
+stock in-kernel `amdxdna` ran the full example set (matmul sweep, MLP, prune kernels) with no
+swap ([#4](https://github.com/Scottcjn/open-xdna/issues/4), independent report). The telemetry ioctls were not exercised there, so keep
+this fix for telemetry, or if you see the symptoms above. Staying on the signed in-kernel
+module also avoids Secure Boot / MOK enrollment.
+
 ## 4. Fix #3 — put llvm-objcopy on PATH
 
 IRON renames a symbol in the compiled AIE2 object using `objcopy`. Peano ships none;
@@ -120,6 +126,7 @@ IRON's `@iron.jit` auto-detects NPU1 vs NPU2, so stock examples target XDNA1 wit
 |---|---|
 | `xrt-smi examine` → 0 devices | Fix #1 (install `libxrt_driver_xdna.so`) |
 | `Permission denied` on `/dev/accel/accel0` | run as root, or join `render` group + re-login |
-| `QUERY_TELEMETRY ... not supported` / `GET_ARRAY -22` | Fix #2 (staging driver) |
+| `QUERY_TELEMETRY ... not supported` / `GET_ARRAY -22` | Fix #2 (staging driver; may be unneeded on kernel ≥ 7.0) |
+| `mmap(..., len=67108864, ...) failed (err=-11)`, or IRON says "no NPU runtime device" on a healthy device | Raise `RLIMIT_MEMLOCK` to ≥ 64 MB: device open locks the 64 MB AIE array map, and Ubuntu's default is 8 MB. Persistent: `/etc/security/limits.d/90-npu-memlock.conf` with `* soft memlock unlimited` and `* hard memlock unlimited` (re-login), or `ulimit -l unlimited` in a root shell ([#3](https://github.com/Scottcjn/open-xdna/issues/3)) |
 | `objcopy: Unable to recognise the format` | Fix #3 (`llvm-objcopy` on PATH) |
 | `ERT_CMD_STATE_ABORT` / `mailbox ret -22` | Fix #4 (match firmware version) |
