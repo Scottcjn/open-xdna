@@ -33,6 +33,7 @@ $ xrt-smi examine
 | 🔌 Gen-1 NPU driven by **fully open-source** XRT + driver + firmware | ✅ |
 | ♻️ Survives reboot + kernel updates (DKMS) | ✅ |
 | ⚙️ `512³` int16 matmul on the NPU | ✅ **~68 GFLOPS** |
+| 🧪 **Independently reproduced** on a second 8845HS (kernel 7.0, fw 1.5.5.391), by @renxuyang-SDU | ✅ **94–98 GFLOPS** int16 ([#6](https://github.com/Scottcjn/open-xdna/issues/6)) |
 | 🧠 A real model's forward pass (2-layer MLP) on the NPU | ✅ bit-exact |
 | ✂️ Non-bijunctive **collapse** (keep-strong / prune-weak) | ✅ prune 50→92% |
 | 🛠️ **Hand-authored AIE vector kernel** (`aie::ge`+`aie::select`) | ✅ first compile |
